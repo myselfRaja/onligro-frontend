@@ -618,12 +618,7 @@ export default function CustomerDetailPage() {
       bill.dueAdded > 0 ? "text-red-600" : "text-emerald-600"
     }`}
   >
-    {fmt(
-      (bill.finalAmount || 0) +
-        (bill.pointsUsed || 0) +
-        (bill.balanceUsed || 0) +
-        (bill.dueAdded || 0)
-    )}
+    {fmt(bill.finalAmount || 0)}
   </p>
 
   {/* ✅ Due amount alag se dikhao agar hai */}
@@ -636,7 +631,7 @@ export default function CustomerDetailPage() {
   {/* ✅ Paid breakdown — agar wallet/points use hua ho */}
   {(bill.pointsUsed > 0 || bill.balanceUsed > 0 || bill.finalAmount > 0) && (
     <p className="text-[11px] text-slate-400 mt-1">
-      {bill.finalAmount > 0 && <>Paid: {fmt(bill.finalAmount)}</>}
+      {bill.finalAmount > 0 && <>Paid: {fmt((bill.finalAmount || 0) - (bill.dueAdded || 0))}</>}
       {bill.pointsUsed > 0 && (
         <>
           {bill.finalAmount > 0 ? " · " : ""}
