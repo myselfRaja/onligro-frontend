@@ -5,7 +5,7 @@ import Link from "next/link";
 import { 
   Search, Phone, Calendar, MessageCircle
   ,ChevronRight, Users, Star, AlertCircle, 
-  TrendingUp, DollarSign, UserCheck, UserX, Filter, Download 
+  TrendingUp, DollarSign, UserCheck, UserX, Filter, Download, Repeat, UserPlus
 } from "lucide-react";
 
 export default function CustomersPage() {
@@ -60,15 +60,21 @@ function getDaysSinceLastVisit(lastVisit) {
   }, []);
 
   const filteredCustomers = customers.filter((customer) => {
-    const matchesSearch =
-      customer.name?.toLowerCase().includes(search.toLowerCase()) ||
-      customer.phone?.includes(search);
-    const days = getDaysSinceLastVisit(customer.lastVisit);
-    if (filter === "30") return matchesSearch && days >= 30;
-    if (filter === "45") return matchesSearch && days >= 45;
-    if (filter === "60") return matchesSearch && days >= 60;
-    return matchesSearch;
-  });
+  const matchesSearch =
+    customer.name?.toLowerCase().includes(search.toLowerCase()) ||
+    customer.phone?.includes(search);
+
+  // ✅ Due filter — sirf due wale customers
+  if (filter === "due") {
+    return matchesSearch && (customer.wallet?.due || 0) > 0;
+  }
+
+  const days = getDaysSinceLastVisit(customer.lastVisit);
+  if (filter === "30") return matchesSearch && days >= 30;
+  if (filter === "45") return matchesSearch && days >= 45;
+  if (filter === "60") return matchesSearch && days >= 60;
+  return matchesSearch;
+});
 
   const totalRevenue = customers.reduce((sum, c) => sum + (c.totalSpent || 0), 0);
   const totalVisits = customers.reduce((sum, c) => sum + (c.totalVisits || 0), 0);
@@ -79,24 +85,34 @@ function getDaysSinceLastVisit(lastVisit) {
     return days !== null && days >= 30;
   });
   
-  const lostRevenue = inactiveCustomers.reduce((sum, customer) => sum + (customer.totalSpent || 0), 0);
-  const activeCustomers = customers.length - inactiveCustomers.length;
+const lostRevenue = inactiveCustomers.reduce((sum, customer) => sum + (customer.totalSpent || 0), 0);
+const activeCustomers = customers.length - inactiveCustomers.length;
+
+// ✅ Kaam ke stats calculate karo
+const totalDue = customers.reduce((sum, c) => sum + (c.wallet?.due || 0), 0);
+const dueCustomers = customers.filter(c => (c.wallet?.due || 0) > 0).length;
+const repeatCustomers = customers.filter(c => (c.totalVisits || 0) >= 2).length;
+const newThisMonth = customers.filter(c => {
+  const created = new Date(c.createdAt);
+  const now = new Date();
+  return created.getMonth() === now.getMonth() && created.getFullYear() === now.getFullYear();
+}).length;
 
 const statsCards = [
   { label: "Total Customers", value: customers.length, icon: Users, color: "blue" },
-  { label: "Active Customers", value: activeCustomers, icon: UserCheck, color: "green" },
-  { label: "Inactive", value: inactiveCustomers.length, icon: UserX, color: "orange" },
-  { label: "Total Revenue", value: `₹${totalRevenue.toLocaleString()}`, icon: DollarSign, color: "emerald" },
-  { label: "Avg Spend/Customer", value: `₹${Math.round(avgSpentPerCustomer).toLocaleString()}`, icon: TrendingUp, color: "purple" },
-  { label: "Total Visits", value: totalVisits, icon: Calendar, color: "indigo" },
+  { label: "Total Due", value: `₹${totalDue.toLocaleString()}`, icon: AlertCircle, color: "red" },
+  { label: "Due Customers", value: dueCustomers, icon: AlertCircle, color: "orange" },
+  { label: "Repeat Customers", value: repeatCustomers, icon: Repeat, color: "purple" },
+  { label: "New This Month", value: newThisMonth, icon: UserPlus, color: "green" },
 ];
-
-  const filterTabs = [
-    { id: "all", label: "All Customers", count: customers.length, color: "blue" },
-    { id: "30", label: "30+ Days", count: customers.filter(c => getDaysSinceLastVisit(c.lastVisit) >= 30).length, color: "yellow" },
-    { id: "45", label: "45+ Days", count: customers.filter(c => getDaysSinceLastVisit(c.lastVisit) >= 45).length, color: "orange" },
-    { id: "60", label: "60+ Days", count: customers.filter(c => getDaysSinceLastVisit(c.lastVisit) >= 60).length, color: "red" },
-  ];
+ const filterTabs = [
+  { id: "all", label: "All", count: customers.length, color: "blue" },
+  // ✅ Due tab add karo
+  { id: "due", label: "Due", count: customers.filter(c => (c.wallet?.due || 0) > 0).length, color: "red" },
+  { id: "30", label: "30+ Days", count: customers.filter(c => getDaysSinceLastVisit(c.lastVisit) >= 30).length, color: "yellow" },
+  { id: "45", label: "45+ Days", count: customers.filter(c => getDaysSinceLastVisit(c.lastVisit) >= 45).length, color: "orange" },
+  { id: "60", label: "60+ Days", count: customers.filter(c => getDaysSinceLastVisit(c.lastVisit) >= 60).length, color: "red" },
+];
 
   if (loading) {
     return (
@@ -135,6 +151,7 @@ const statsCards = [
               emerald: "bg-emerald-50 text-emerald-600",
               purple: "bg-purple-50 text-purple-600",
               indigo: "bg-indigo-50 text-indigo-600",
+               red: "bg-red-50 text-red-600",   
             };
             return (
               <div key={idx} className="bg-white rounded-xl border border-gray-100 p-4 shadow-sm hover:shadow-md transition">
@@ -191,27 +208,30 @@ const statsCards = [
               />
             </div>
             
-            {/* Filter Tabs */}
-            <div className="flex gap-1 bg-gray-100 p-1 rounded-lg">
-              {filterTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setFilter(tab.id)}
-                  className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                    filter === tab.id
-                      ? `bg-white shadow-sm text-${tab.color}-600`
-                      : 'text-gray-500 hover:text-gray-700'
-                  }`}
-                >
-                  {tab.label}
-                  <span className={`ml-1.5 px-1.5 py-0.5 text-xs rounded-full ${
-                    filter === tab.id ? `bg-${tab.color}-100 text-${tab.color}-600` : 'bg-gray-200 text-gray-500'
-                  }`}>
-                    {tab.count}
-                  </span>
-                </button>
-              ))}
-            </div>
+          
+            {/* Filter Tabs — scrollable on mobile */}
+<div className="w-full overflow-x-auto">
+  <div className="flex gap-1 bg-gray-100 p-1 rounded-lg w-max min-w-full">
+    {filterTabs.map((tab) => (
+      <button
+        key={tab.id}
+        onClick={() => setFilter(tab.id)}
+        className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
+          filter === tab.id
+            ? `bg-white shadow-sm text-${tab.color}-600`
+            : 'text-gray-500 hover:text-gray-700'
+        }`}
+      >
+        {tab.label}
+        <span className={`ml-1.5 px-1.5 py-0.5 text-xs rounded-full ${
+          filter === tab.id ? `bg-${tab.color}-100 text-${tab.color}-600` : 'bg-gray-200 text-gray-500'
+        }`}>
+          {tab.count}
+        </span>
+      </button>
+    ))}
+  </div>
+</div>
           </div>
         </div>
 
@@ -346,12 +366,22 @@ const statsCards = [
   />
 </button>
                           
-                          <div className="text-right min-w-[90px]">
-                            <p className="text-xl font-bold text-green-600">
-                              ₹{(customer.totalSpent || 0).toLocaleString()}
-                            </p>
-                            <p className="text-xs text-gray-500">Total Spent</p>
-                          </div>
+                         <div className="text-right min-w-[90px]">
+  <p className="text-xl font-bold text-green-600">
+    ₹{(customer.totalSpent || 0).toLocaleString()}
+  </p>
+  <p className="text-xs text-gray-500">Total Spent</p>
+</div>
+
+{/* ✅ Due amount dikhao (agar due hai) */}
+{(customer.wallet?.due || 0) > 0 && (
+  <div className="text-right min-w-[80px]">
+    <p className="text-xl font-bold text-red-600">
+      ₹{customer.wallet.due.toLocaleString()}
+    </p>
+    <p className="text-xs text-red-500">Due</p>
+  </div>
+)}
 
                           <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-blue-500 transition" />
                         </div>
