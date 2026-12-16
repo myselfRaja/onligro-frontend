@@ -17,58 +17,85 @@ export default function OwnerDashboardLayout({ children }) {
   const [subscriptionAlert, setSubscriptionAlert] = useState(null);
   const [showAlert, setShowAlert] = useState(false);
 
-  useEffect(() => {
-    checkAuth();
+ useEffect(() => {
+  checkAuth();
 
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") {
-        checkAuth();
+  const handleVisibilityChange = () => {
+    if (document.visibilityState === "visible") {
+      // ✅ Sirf owner ke liye check karo
+      const storedUser = localStorage.getItem("user");
+      if (storedUser) {
+        try {
+          const parsed = JSON.parse(storedUser);
+          if (parsed.role === "owner") {
+            checkAuth();
+          }
+        } catch (e) {}
       }
-    };
+    }
+  };
 
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+  document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, []);
+  return () => {
+    document.removeEventListener("visibilitychange", handleVisibilityChange);
+  };
+}, []);
 
-  const checkAuth = async () => {
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/verify`, {
-        credentials: "include",
-      });
+ const checkAuth = async () => {
+  try {
+    // ✅ Pehle localStorage se user restore karo
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      try {
+        const parsed = JSON.parse(storedUser);
+        setUser(parsed);
+      } catch (e) {}
+    }
 
-      if (!res.ok) {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/verify`, {
+      credentials: "include",
+    });
+
+    if (!res.ok) {
+      // ✅ Agar verify fail hua, lekin localStorage mein user hai — to bhi allow karo
+      if (!storedUser) {
         router.replace("/login");
         return;
       }
-
-      const data = await res.json();
-      const userData = data.user || data.owner;
-
-      // ✅ STAFF — BILLING + APPOINTMENTS ALLOW
-      if (userData?.role === "staff") {
-        const currentPath = window.location.pathname;
-        if (currentPath !== "/owner/billing" && currentPath !== "/owner/appointments") {
-          router.replace("/owner/billing");
-          return;
-        }
-      }
-
-      setUser(userData);
-      localStorage.setItem("user", JSON.stringify(userData));
-
-      // ✅ Check subscription for owners only
-      if (userData?.role === "owner") {
-        checkSubscription();
-      }
-    } catch (error) {
-      router.replace("/login");
-    } finally {
       setLoading(false);
+      return;
     }
-  };
+
+    const data = await res.json();
+    const userData = data.user || data.owner;
+
+    // ✅ STAFF — BILLING + APPOINTMENTS ALLOW
+    if (userData?.role === "staff") {
+      const currentPath = window.location.pathname;
+      if (currentPath !== "/owner/billing" && currentPath !== "/owner/appointments") {
+        router.replace("/owner/billing");
+        return;
+      }
+    }
+
+    setUser(userData);
+    localStorage.setItem("user", JSON.stringify(userData));
+
+    // ✅ Check subscription for owners only
+    if (userData?.role === "owner") {
+      checkSubscription();
+    }
+  } catch (error) {
+    // ✅ Catch mein bhi localStorage check karo
+    const storedUser = localStorage.getItem("user");
+    if (!storedUser) {
+      router.replace("/login");
+    }
+  } finally {
+    setLoading(false);
+  }
+};
 
   // ✅ Check subscription status
   const checkSubscription = async () => {
