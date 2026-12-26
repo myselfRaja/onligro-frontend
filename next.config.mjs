@@ -1,3 +1,16 @@
+import withPWAInit from "next-pwa";
+
+const withPWA = withPWAInit({
+  dest: "public",
+  disable: process.env.NODE_ENV === "development",
+  register: true,
+  skipWaiting: true,
+  // ✅ Vercel safety — routes-manifest delete na ho
+  buildExcludes: [/middleware-manifest.json$/, /_middleware.js$/],
+  // ✅ /_error precache 404 se bacho
+  exclude: [/_error/],
+});
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
@@ -12,10 +25,8 @@ const nextConfig = {
       },
     ],
   },
-
-    async redirects() {
+  async redirects() {
     return [
-      // Redirect ONLY when user visits dashboard.onligro.com
       {
         source: "/",
         has: [
@@ -31,5 +42,4 @@ const nextConfig = {
   },
 };
 
-
-export default nextConfig;
+export default withPWA(nextConfig);
