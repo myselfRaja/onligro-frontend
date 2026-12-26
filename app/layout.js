@@ -1,11 +1,4 @@
 import "./globals.css";
-import { Poppins } from "next/font/google";
-
-// FONT CONFIG
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
 
 export const metadata = {
   title: "Onligro - Salon Management Software",
@@ -15,8 +8,17 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      {/* body me className add karo */}
-      <body className={poppins.className}>{children}</body>
+      <body
+        style={{
+          background: "linear-gradient(135deg, #4A148C 0%, #3A0F70 50%, #1A1A1A 100%)",
+          minHeight: "100vh",
+          margin: 0,
+          padding: 0,
+          fontFamily: "system-ui, -apple-system, sans-serif",
+        }}
+      >
+        {children}
+      </body>
     </html>
   );
 }
