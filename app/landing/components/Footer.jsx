@@ -66,22 +66,18 @@ export default function Footer() {
               >
                 About
               </Link>
-
-              {[
-                "Features",
-                "Pricing",
-                "Case Studies",
-                "API Docs",
-                "Changelog",
-              ].map((item) => (
-                <a
-                  key={item}
-                  href="#"
-                  className="block text-gray-400 hover:text-white transition-colors duration-200 hover:translate-x-1 transform"
-                >
-                  {item}
-                </a>
-              ))}
+              <Link
+                href="/#features"
+                className="block text-gray-400 hover:text-white transition-colors duration-200 hover:translate-x-1 transform"
+              >
+                Features
+              </Link>
+              <Link
+                href="/#pricing"
+                className="block text-gray-400 hover:text-white transition-colors duration-200 hover:translate-x-1 transform"
+              >
+                Pricing
+              </Link>
             </div>
           </div>
 
@@ -92,21 +88,24 @@ export default function Footer() {
               Solutions
             </h3>
             <div className="space-y-4">
-              {[
-                "For Salons",
-                "For Spas",
-                "Beauty Chains",
-                "Freelancers",
-                "Startups",
-              ].map((item) => (
-                <a
-                  key={item}
-                  href="#"
-                  className="block text-gray-400 hover:text-white transition-colors duration-200 hover:translate-x-1 transform"
-                >
-                  {item}
-                </a>
-              ))}
+              <Link
+                href="/#features"
+                className="block text-gray-400 hover:text-white transition-colors duration-200 hover:translate-x-1 transform"
+              >
+                For Salons
+              </Link>
+              <Link
+                href="/#features"
+                className="block text-gray-400 hover:text-white transition-colors duration-200 hover:translate-x-1 transform"
+              >
+                For Spas
+              </Link>
+              <Link
+                href="/#pricing"
+                className="block text-gray-400 hover:text-white transition-colors duration-200 hover:translate-x-1 transform"
+              >
+                Beauty Chains
+              </Link>
             </div>
           </div>
 
@@ -117,21 +116,24 @@ export default function Footer() {
               Support
             </h3>
             <div className="space-y-4">
-              {[
-                "Help Center",
-                "Contact Sales",
-                "Community",
-                "Status",
-                "Training",
-              ].map((item) => (
-                <a
-                  key={item}
-                  href="#"
-                  className="block text-gray-400 hover:text-white transition-colors duration-200 hover:translate-x-1 transform"
-                >
-                  {item}
-                </a>
-              ))}
+              <Link
+                href="/contact"
+                className="block text-gray-400 hover:text-white transition-colors duration-200 hover:translate-x-1 transform"
+              >
+                Contact Us
+              </Link>
+              <Link
+                href="/contact"
+                className="block text-gray-400 hover:text-white transition-colors duration-200 hover:translate-x-1 transform"
+              >
+                Help Center
+              </Link>
+              <a
+                href="mailto:support@onligro.com"
+                className="block text-gray-400 hover:text-white transition-colors duration-200 hover:translate-x-1 transform"
+              >
+                Email Support
+              </a>
             </div>
           </div>
         </div>
@@ -139,7 +141,6 @@ export default function Footer() {
         {/* Newsletter Section - Full Width */}
         <div className="bg-gradient-to-r from-gray-800/60 to-gray-900/60 backdrop-blur-sm rounded-2xl border border-gray-700 p-6 md:p-8 mb-12">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            {/* Text Content */}
             <div className="flex-1">
               <h3 className="text-xl font-semibold text-white mb-2">
                 Stay Updated with Onligro
@@ -148,8 +149,6 @@ export default function Footer() {
                 Get the latest features, updates, and salon management tips delivered to your inbox.
               </p>
             </div>
-
-            {/* Newsletter Form */}
             <div className="flex flex-col sm:flex-row gap-3 min-w-[300px]">
               <input
                 type="email"
@@ -179,22 +178,30 @@ export default function Footer() {
               >
                 About
               </Link>
-
-              {[
-                "Privacy Policy",
-                "Terms of Service",
-                "Cookie Policy",
-                "Security",
-                "Compliance",
-              ].map((item) => (
-                <a
-                  key={item}
-                  href="#"
-                  className="text-gray-500 hover:text-gray-300 transition-colors duration-200"
-                >
-                  {item}
-                </a>
-              ))}
+              <Link
+                href="/terms"
+                className="text-gray-500 hover:text-gray-300 transition-colors duration-200"
+              >
+                Terms of Service
+              </Link>
+              <Link
+                href="/privacy"
+                className="text-gray-500 hover:text-gray-300 transition-colors duration-200"
+              >
+                Privacy Policy
+              </Link>
+              <Link
+                href="/refund"
+                className="text-gray-500 hover:text-gray-300 transition-colors duration-200"
+              >
+                Refund Policy
+              </Link>
+              <Link
+                href="/contact"
+                className="text-gray-500 hover:text-gray-300 transition-colors duration-200"
+              >
+                Contact
+              </Link>
             </div>
 
             {/* Trust Badges */}
