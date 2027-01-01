@@ -18,6 +18,7 @@ const allMenuItems = [
   { name: "Services", href: "/owner/services", icon: "✂️" },
   { name: "Working Hours", href: "/owner/hours", icon: "⏱️" },
   { name: "Appointments", href: "/owner/appointments", icon: "📅" },
+  { name: "Subscription", href: "/owner/subscription", icon: "💎" },   // 👈 ye add karo
 ];
 
 // ---- STAFF MENU ITEMS ----
